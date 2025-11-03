@@ -26,6 +26,10 @@ public class ChameleonChaseState : BaseState
         {
             currentenemy.SwitchState(NPCState.Attack);
         }
+        if (Player.instance.gameObject.layer == 8)
+        {
+            currentenemy.SwitchState(NPCState.Patrol);
+        }
     }
  
 

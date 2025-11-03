@@ -8,6 +8,7 @@ using UnityEngine;
 public class Enemy : MonoBehaviour
 {
     [Header("状态机")]
+    public BaseState staticState;
     public  BaseState currentState;
     public BaseState patrolState;
     public BaseState chaseState;
@@ -15,6 +16,8 @@ public class Enemy : MonoBehaviour
     public BaseState attackState;
     public BaseState hurtState;
 
+
+    //public Transform playerTrans;
     public Rigidbody2D rb;
     public Animator anim;
     public float moveSpeed;
@@ -22,7 +25,10 @@ public class Enemy : MonoBehaviour
     public float currentSpeed ;
     public float hurtForce =10f;
     public Vector3 faceDir;
+    public Vector3 yDir;
+    public Vector2 playerHeadOffset;          //玩家头顶的偏差值
     public PhysicsCheck physicsCheck;
+    public PhysicsCheckFO physicsCheckFO;
     public float stopTime =2;
     public float currentStopTime;
     public bool canMove = true;
@@ -45,10 +51,12 @@ public class Enemy : MonoBehaviour
         currentAttackDelay = attackDelay;
         currentSpeed = moveSpeed;
         physicsCheck =GetComponent<PhysicsCheck>();
+        physicsCheckFO = GetComponent<PhysicsCheckFO>();
         lostTimeCounter = lostTime;
         currentStopTime = stopTime; 
         Character character = GetComponent<Character>();
         Attack attack = GetComponent<Attack>();
+       //playerTrans = GetComponent<Transform>();
     }
 
     public void OnEnable()
@@ -65,6 +73,7 @@ public class Enemy : MonoBehaviour
     private void FixedUpdate()
     {
         faceDir.x= -Mathf.Sign(transform.localScale.x);
+        yDir.y = -Mathf.Sign(transform.localScale.y);
         if (canMove && !isHurt && !isDeath)
         {
             Move();
@@ -82,6 +91,10 @@ public class Enemy : MonoBehaviour
     public  virtual void Move()
     {
         rb.velocity =new Vector2(currentSpeed*faceDir.x,rb.velocity.y);
+    }
+    public void YMove()
+    {
+        rb.velocity = new Vector2(rb.velocity.x, yDir.y*currentSpeed);
     }
     public void CheckWall()
     {
@@ -160,6 +173,7 @@ public class Enemy : MonoBehaviour
         attacker = attackTrans;
         rb.velocity = Vector2.zero;
         isHurt = true;
+        Debug.Log("伤害开启");
         anim.SetTrigger("IsHurt");
         Vector2 dir = new Vector2(transform.position.x - attackTrans.position.x, 0).normalized;
         rb.velocity = new Vector2(0, rb.velocity.y);

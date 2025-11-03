@@ -43,7 +43,7 @@ public class PhysicsCheck : MonoBehaviour
 
     // 地面检测（适配朝向，返回检测结果）
     public bool CheckGround()
-    {
+    {     
         Vector2 scaledGroundOffset = new Vector2(groundOffset.x * transform.localScale.x, groundOffset.y);
         bool isGroundDetected = Physics2D.OverlapCircle((Vector2)transform.position + scaledGroundOffset, checkdistance, groundLayer);
         Isground = isGroundDetected; // 更新公共变量
